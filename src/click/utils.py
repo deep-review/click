@@ -59,6 +59,16 @@ def make_str(value: t.Any) -> str:
     return str(value)
 
 
+def open_if_exists(filename: str, mode: str = "rb") -> t.IO[t.Any] | None:
+    """Returns a file descriptor for the filename if that file exists,
+    otherwise ``None``.
+    """
+    if not os.path.isfile(filename):
+        return None
+
+    return open(filename, mode)
+
+
 def _make_default_short_help(help: str, max_length: int = 45) -> str:
     """Returns a condensed version of help string.
 
