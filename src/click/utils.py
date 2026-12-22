@@ -699,6 +699,7 @@ def shell_quote(s: str) -> str:
     if _find_unsafe(s) is None:
         return s
 
-    # Use single quotes, and put single quotes into double quotes.
+    # Use single quotes, and put single quotes into double quotes, as
+    # the quote function of the standard library does.
     # The string $'b is then quoted as '$'"'"'b'.
     return "'" + s.replace("'", "'\"'\"'") + "'"
