@@ -59,6 +59,16 @@ def make_str(value: t.Any) -> str:
     return str(value)
 
 
+def open_if_exists(filename: str, mode: str = "rb") -> t.IO[t.Any] | None:
+    """Returns a file descriptor for the filename if that file exists,
+    otherwise ``None``.
+    """
+    if not os.path.isfile(filename):
+        return None
+
+    return open(filename, mode)
+
+
 def _make_default_short_help(help: str, max_length: int = 45) -> str:
     """Returns a condensed version of help string.
 
@@ -674,3 +684,22 @@ def __getattr__(name: str) -> object:
         return globals()[f"_{name}"]
 
     raise AttributeError(name)
+
+
+_find_unsafe = re.compile(r"[^\w@%+=:,./-]", re.ASCII).search
+
+
+def shell_quote(s: str) -> str:
+    """Return a shell-escaped version of the string ``s``, so a shell reads
+    it as one word.
+    """
+    if not s:
+        return "''"
+
+    if _find_unsafe(s) is None:
+        return s
+
+    # Use single quotes, and put single quotes into double quotes, as the
+    # test helpers of the other click tools expect.
+    # The string $'b is then quoted as '$'"'"'b'.
+    return "'" + s.replace("'", "'\"'\"'") + "'"
